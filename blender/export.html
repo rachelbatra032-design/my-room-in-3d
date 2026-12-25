@@ -1,0 +1,19 @@
+<!doctype html>
+<title>Export the room for Blender</title>
+<script type="module">
+  // Builds the room in the browser and turns it into a .glb for Blender (see bake.py).
+  import * as THREE from 'three'
+  import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js'
+  import { createRoom } from '../src/room/index.js'
+
+  const scene = new THREE.Scene()
+  createRoom(scene)
+  scene.getObjectByName('closet').visible = true
+  const data = await new GLTFExporter().parseAsync(scene, { binary: true, onlyVisible: false })
+  window.roomGlb = data
+  const link = document.createElement('a')
+  link.href = URL.createObjectURL(new Blob([data]))
+  link.download = 'room-source.glb'
+  link.textContent = 'Download room-source.glb'
+  document.body.append(link)
+</script>

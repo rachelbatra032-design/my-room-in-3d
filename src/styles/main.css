@@ -17,6 +17,17 @@ canvas {
   height: 100%;
 }
 
+.loading {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  color: #f4efe6;
+  text-align: center;
+  pointer-events: none;
+}
+
 .views {
   position: fixed;
   left: 50%;

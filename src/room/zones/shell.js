@@ -10,12 +10,13 @@ const plain = { r: 0 }
 // `sides` holds one group per wall, so a wall can be hidden when you look in from behind it.
 export function addShell(room, sides) {
   room.add(span(LEFT - WALL, RIGHT + WALL, -0.12, 0, BACK - WALL, FRONT, m.floor, { ...plain, grain: 'x' }))
+  room.add(span(LEFT, RIGHT, -0.12, 0, FRONT, FRONT + 0.006, m.wallCut, plain))
   addBack(sides.back)
   addRight(sides.right)
   addLeft(sides.left)
   addCloset(sides.closet)
-  sides.front.add(span(LEFT - WALL, RIGHT + WALL, 0, H, FRONT, FRONT + WALL, m.wall, plain))
-  sides.front.add(span(LEFT, RIGHT, 0, 0.09, FRONT - 0.012, FRONT, m.skirting, plain))
+  sides.front.add(span(LEFT - WALL, RIGHT + WALL, 0, H, FRONT + 0.007, FRONT + WALL, m.wall, plain))
+  sides.front.add(span(LEFT, RIGHT, 0, 0.09, FRONT - 0.012, FRONT + 0.007, m.skirting, plain))
   addCeiling(sides.ceiling)
 }
 
@@ -29,6 +30,7 @@ function wallWithHole(a, b, [h0, h1, y0, y1]) {
 
 // Darker cap, so the cut walls read like an architect's model from above.
 const cap = (x0, x1, z0, z1) => span(x0, x1, H, H + 0.006, z0, z1, m.wallCut, plain)
+const endCap = (x0, x1) => span(x0, x1, -0.12, H + 0.006, FRONT, FRONT + 0.006, m.wallCut, plain)
 
 function addBack(g) {
   const { x0, x1, y0, y1 } = backWindow
@@ -54,7 +56,7 @@ function addRight(g) {
   g.add(wall)
   g.add(span(RIGHT - 0.012, RIGHT, H - 0.12, H, BACK, FRONT, m.band, plain))
   g.add(span(RIGHT - 0.012, RIGHT, 0, 0.09, BACK + 0.84, FRONT, m.skirting, plain))
-  g.add(cap(...x, BACK, FRONT))
+  g.add(cap(...x, BACK, FRONT), endCap(...x))
   const frame = windowFrame(z1 - z0, y1 - y0)
   frame.position.set(RIGHT + WALL / 2, (y0 + y1) / 2, (z0 + z1) / 2)
   frame.rotation.y = -Math.PI / 2
@@ -78,10 +80,13 @@ function addLeft(g) {
   wall.rotation.y = Math.PI / 2
   wall.position.x = LEFT - WALL
   g.add(wall)
-  g.add(span(...x, -0.01, 0.006, z0, z1, m.dimWall, plain)) // threshold
+  g.add(span(...x, -0.01, 0.006, z0, z1, m.wall, plain)) // threshold
   g.add(span(LEFT, LEFT + 0.012, 0, 0.09, BACK, z0, m.skirting, plain))
   g.add(span(LEFT, LEFT + 0.012, 0, 0.09, z1 + 0.09, FRONT, m.skirting, plain))
-  g.add(cap(...x, BACK, FRONT))
+  // Dropped beam along the closet wall that hides the air conditioning
+  g.add(span(LEFT, LEFT + 0.47, 2.78, H - 0.001, BACK, FRONT, m.ceiling, plain))
+  g.add(cap(LEFT, LEFT + 0.47, BACK, FRONT), span(LEFT, LEFT + 0.47, 2.78, H + 0.006, FRONT, FRONT + 0.006, m.wallCut, plain))
+  g.add(cap(...x, BACK, FRONT), endCap(...x))
 }
 
 // Dim closet behind the doorway. Its wardrobe (walnut, cream, walnut) is on the
@@ -91,19 +96,19 @@ function addCloset(g) {
   const x1 = LEFT - WALL
   const z0 = BACK + 0.12
   const z1 = closetDoor.z1 + 0.6
-  g.add(span(x0, x1, -0.12, 0, z0, z1, m.dimWall, plain))
+  g.add(span(x0, x1, -0.12, 0, z0, z1, m.wall, plain))
   g.add(span(x0, x1, 2.6, 2.7, z0, z1, m.dark, plain))
-  g.add(span(x0 - 0.05, x0, 0, 2.7, z0, z1, m.dimWall, plain))
-  g.add(span(x0, x1, 0, 2.7, z1, z1 + 0.05, m.dimWall, plain))
+  g.add(span(x0 - 0.05, x0, 0, 2.7, z0, z1, m.wall, plain))
+  g.add(span(x0, x1, 0, 2.7, z1, z1 + 0.05, m.wall, plain))
   g.add(span(x0, x1, 0, 2.7, z0 - 0.06, z0 - 0.02, m.dark, plain))
   const doors = 3
   const w = (x1 - x0) / doors
   for (let i = 0; i < doors; i++) {
     const a = x0 + i * w + 0.003
     const b = a + w - 0.006
-    g.add(span(a, b, 0.06, 0.62, z0 - 0.02, z0, m.dimWalnut, { grain: 'x' }))
-    g.add(span(a, b, 0.625, 1.85, z0 - 0.02, z0, m.dimCream))
-    g.add(span(a, b, 1.855, 2.45, z0 - 0.02, z0, m.dimWalnut, { grain: 'x' }))
+    g.add(span(a, b, 0.06, 0.62, z0 - 0.02, z0, m.walnut, { grain: 'x' }))
+    g.add(span(a, b, 0.625, 1.85, z0 - 0.02, z0, m.cream))
+    g.add(span(a, b, 1.855, 2.45, z0 - 0.02, z0, m.walnut, { grain: 'x' }))
     g.add(box(0.014, 0.34, 0.014, m.steel, i % 2 ? a + 0.04 : b - 0.04, 1.2, z0 + 0.03))
   }
 }
@@ -111,8 +116,6 @@ function addCloset(g) {
 function addCeiling(g) {
   const panel = mesh(new THREE.PlaneGeometry(W, D).rotateX(Math.PI / 2), m.ceiling, 0, H, 0)
   g.add(panel)
-  // Dropped beam along the closet wall that hides the air conditioning
-  g.add(span(LEFT, LEFT + 0.47, 2.78, H - 0.001, BACK, FRONT, m.ceiling, plain))
   for (const [x, z] of [[1.2, -1.4], [-0.9, -1.4], [1.2, 1.4], [-0.9, 1.4]]) {
     g.add(box(0.2, 0.012, 0.2, m.white, x, H - 0.005, z), box(0.12, 0.004, 0.12, m.lamp, x, H - 0.013, z, plain))
   }
