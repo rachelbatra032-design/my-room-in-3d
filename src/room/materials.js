@@ -17,7 +17,7 @@ const curtainMap = curtainFabric()
 export const m = {
   // Room shell
   wall: std(0xe3dac9, { roughness: 0.95 }),
-  wallCut: std(0x8d857a, { roughness: 1 }),
+  wallCut: new THREE.MeshBasicMaterial({ color: 0x6f675d }),
   band: std(0xa8957c, { roughness: 0.95 }),
   ceiling: std(0xf3f2ee, { roughness: 1, shadowSide: THREE.DoubleSide }),
   floor: textured(marble(), [2.4, 2.4], { color: 0xe4dfd8, roughness: 0.2 }),
@@ -33,10 +33,6 @@ export const m = {
   cream: std(0xefebe0, { roughness: 0.35 }),
   shelfWhite: std(0xeee9df, { roughness: 0.45 }),
 
-  // The unlit closet
-  dimWalnut: textured(walnut(), [1.3, 0.65], { color: 0x6b625b, envMapIntensity: 0.3 }),
-  dimCream: std(0x9a958a, { envMapIntensity: 0.3 }),
-  dimWall: std(0x6b655c, { roughness: 1, envMapIntensity: 0.3 }),
 
   // Metal, plastic, glass
   chrome: std(0xd5d8dc, { roughness: 0.18, metalness: 1 }),
@@ -77,6 +73,8 @@ export const m = {
   lamp: std(0xffffff, { emissive: 0xfff3df, emissiveIntensity: 1.6 }),
   fairy: std(0xfff1c4, { emissive: 0xffd98a, emissiveIntensity: 2.5 }),
 }
+
+for (const [name, material] of Object.entries(m)) material.name = name
 
 // Plain one-off colours (books, boxes...), shared so they can be merged.
 const plain = new Map()
