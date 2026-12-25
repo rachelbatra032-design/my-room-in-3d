@@ -1,25 +1,39 @@
 import * as THREE from 'three'
-import { palette } from './palette.js'
-import { box } from './primitives.js'
+import { BACK, FRONT, H, LEFT, RIGHT } from './dimensions.js'
+import { mergeByMaterial } from './primitives.js'
+import { addShell } from './zones/shell.js'
 import { addBackWall } from './zones/backWall.js'
-import { addDeskWall } from './zones/deskWall.js'
-import { addBedWall } from './zones/bedWall.js'
+import { addLeftWall } from './zones/leftWall.js'
+import { addRightWall } from './zones/rightWall.js'
 
 // Builds the whole room and adds it to the scene.
 export function createRoom(scene) {
   const room = new THREE.Group()
   room.name = 'room'
+  const sides = {}
+  for (const name of ['back', 'left', 'right', 'front', 'ceiling', 'closet']) {
+    sides[name] = new THREE.Group()
+    sides[name].name = name
+  }
 
-  // Floor and three walls (the front is left open so you can see in).
-  room.add(box(7.6, 0.1, 7.2, palette.floor, 0, 0.05, 0.1))
-  room.add(box(7.6, 3.25, 0.1, palette.wall, 0, 1.72, -3.5))
-  room.add(box(0.1, 3.25, 7.2, palette.wall, -3.75, 1.72, 0.1))
-  room.add(box(0.1, 3.25, 5.2, palette.wall, 3.75, 1.72, -0.9))
+  addShell(room, sides)
+  const laptops = addBackWall(room, sides.back)
+  addLeftWall(sides.left)
+  addRightWall(room, sides.right)
 
-  addBackWall(room)
-  const { laptops, screens } = addDeskWall(room)
-  addBedWall(room)
-
+  mergeByMaterial(room)
+  for (const side of Object.values(sides)) room.add(mergeByMaterial(side))
   scene.add(room)
-  return { room, laptops, screens }
+
+  // Hide whichever walls are between the camera and the room.
+  function openTowards({ x, y, z }) {
+    sides.back.visible = z > BACK
+    sides.left.visible = x > LEFT
+    sides.right.visible = x < RIGHT
+    sides.front.visible = z < FRONT
+    sides.ceiling.visible = y < H
+    sides.closet.visible = x > LEFT && y < H
+  }
+
+  return { laptops, openTowards }
 }

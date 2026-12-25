@@ -1,32 +1,38 @@
 import * as THREE from 'three'
 
-// Hovering a laptop shows a pointer; clicking one turns the screen on or off.
-export function setupLaptopToggle(camera, laptops, screens) {
-  let screenOn = true
-
+// Hovering a laptop shows a pointer; clicking one turns its screen on or off.
+export function setupLaptopToggle(canvas, camera, laptops, onChange) {
   const raycaster = new THREE.Raycaster()
   const pointer = new THREE.Vector2()
+  let pressed = null
 
-  function setPointer(event) {
+  function laptopAt(event) {
     pointer.x = (event.clientX / window.innerWidth) * 2 - 1
     pointer.y = -(event.clientY / window.innerHeight) * 2 + 1
+    raycaster.setFromCamera(pointer, camera)
+    return laptops.find((laptop) => raycaster.intersectObject(laptop, true).length)
   }
 
-  window.addEventListener('pointermove', (event) => {
-    setPointer(event)
-    raycaster.setFromCamera(pointer, camera)
-    const hits = raycaster.intersectObject(laptops, true)
-    document.body.style.cursor = hits.length ? 'pointer' : 'default'
+  canvas.addEventListener('pointermove', (event) => {
+    if (event.buttons) return
+    canvas.style.cursor = laptopAt(event) ? 'pointer' : 'grab'
   })
+  canvas.addEventListener('pointerdown', (event) => {
+    pressed = [event.clientX, event.clientY]
+  })
+  canvas.addEventListener('click', (event) => {
+    // Ignore the click that ends a drag.
+    if (pressed && Math.hypot(event.clientX - pressed[0], event.clientY - pressed[1]) > 5) return
+    const laptop = laptopAt(event)
+    if (!laptop) return
+    laptop.userData.toggle()
+    onChange()
+  })
+}
 
-  window.addEventListener('click', (event) => {
-    setPointer(event)
-    raycaster.setFromCamera(pointer, camera)
-    if (!raycaster.intersectObject(laptops, true).length) return
-    screenOn = !screenOn
-    for (const screen of screens) {
-      screen.material.color.set(screenOn ? 0x8ec8c4 : 0x1a1f22)
-      screen.material.emissive = new THREE.Color(screenOn ? 0x244844 : 0x000000)
-    }
-  })
+export function setupViewButtons(switcher) {
+  const buttons = document.querySelectorAll('[data-view]')
+  for (const button of buttons) {
+    button.addEventListener('click', () => switcher.go(button.dataset.view))
+  }
 }
