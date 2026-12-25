@@ -8,19 +8,20 @@
 
 ![Three.js](https://img.shields.io/badge/Three.js-r180-111?logo=threedotjs) ![Vite](https://img.shields.io/badge/Vite-7-646cff?logo=vite&logoColor=white) ![GitHub Pages](https://img.shields.io/badge/hosted%20on-GitHub%20Pages-222?logo=github)
 
-![A low-poly 3D model of a bedroom with a desk, an L-shaped bookshelf, two curtained windows and a bed](docs/preview.jpg)
+![A 3D model of a bedroom: a desk, a curtained window and a zigzag corner bookshelf along the back wall, a photo board on the left and a bed on the right](docs/preview.jpg)
 
 </div>
 
 ## What's in the room
 
-I built it from four reference photos, one wall at a time:
+The size and layout are worked out from photos of the real room:
 
-- **Desk wall:** desk, laptops, chair, wardrobe and a photo board
-- **Window corner:** two curtained windows with soft light coming through, an L-shaped bookshelf full of books and trophies, and a printer cart
-- **Bed wall:** bed, photo frames, fairy lights and a teal suitcase
+- **Back wall:** desk with two laptops, wall cabinet and sticky-note collage; the curtained window; then the printer cart and the zigzag corner bookshelf with its trophies
+- **Left wall:** photo board, frames, metal butterflies, and the sliding door to the closet
+- **Right wall:** the second curtained window, then the bed
 
-Everything is made from simple boxes and cylinders. There are no imported 3D models yet.
+Everything, including the textures, is made in code. There are no imported models or image files.
+The people in the photos on the walls are drawn as simple figures, because this site is public.
 
 ## Things to try
 
@@ -28,7 +29,10 @@ Everything is made from simple boxes and cylinders. There are no imported 3D mod
 | --- | --- |
 | **Drag** | Look around the room |
 | **Scroll** | Zoom in or out |
+| **Use the buttons** | Jump to the desk, the bookshelf or the photo wall, from where the real photos were taken |
 | **Click a laptop** | Turn its screen on or off |
+
+You can link straight to a view by adding `#desk`, `#shelf` or `#photos` to the address.
 
 ## Run it yourself
 
@@ -52,24 +56,28 @@ npm run preview   # check the build before pushing
 src/
   main.js                 starts everything: renderer, camera, lights, room, clicks
   scene/
-    renderer.js           WebGL renderer and background
-    camera.js             starting view and orbit/zoom limits
-    lights.js             room light and the sun that casts shadows
-    interactions.js       laptop hover and click
+    renderer.js           WebGL renderer and soft contact shadows
+    camera.js             the four views and orbit/zoom limits
+    lights.js             sun, window glow, overhead light, reflections
+    interactions.js       laptop clicks and view buttons
   room/
-    index.js              floor, walls, and puts each wall's furniture in place
-    palette.js            every colour in the room, in one list
-    primitives.js         box() and cyl(), which everything else is made from
+    index.js              puts the room together, hides walls that block the view
+    dimensions.js         room size, windows and door, in metres
+    materials.js          every colour and surface, in one list
+    primitives.js         box(), cyl(), tube()... which everything is made from
+    random.js             seeded random numbers, so the room never changes
+    textures/             wood, marble, fabric, and the art on the walls
     zones/
-      backWall.js         windows, bookshelf, printer, window light
-      deskWall.js         desk, laptops, chair, wardrobe, photo board
-      bedWall.js          bed, frames, fairy lights, suitcase
-    furniture/            one file per piece: bookshelf, chair, laptop, windows...
-  styles/main.css         full-screen canvas and the hint text
+      shell.js            floor, walls, ceiling, closet
+      backWall.js         desk, window, printer cart, bookshelf
+      leftWall.js         photo board, frames, butterflies, sliding door
+      rightWall.js        window, bed, frames, suitcase
+    furniture/            one file per piece: bookshelf, chair, desk, curtains...
+  styles/main.css         full-screen canvas, buttons and hint text
 docs/preview.jpg          screenshot used above
 ```
 
-**To change a colour,** edit `room/palette.js`.
+**To change a colour,** edit `room/materials.js`.
 **To move or add furniture,** find its wall in `room/zones/`.
 **To make a new piece,** add a file to `room/furniture/` and place it from a zone.
 
@@ -79,7 +87,6 @@ Every push to `main` runs [the Pages workflow](.github/workflows/pages.yml). It 
 
 ## What's next
 
-- Swap the boxes for a proper Blender model with baked lighting
 - More things to click: lamps, curtains, books
 - A day/night switch for the window light
 
